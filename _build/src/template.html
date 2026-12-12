@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#040b18">
+    <title>Grand Luxury Tree · 3D 奇境手势圣诞树</title>
+    <meta name="description" content="三级高奢仪式感拆封体验：烫金火漆信封缓慢开启 → 冬日邀约选色 → 轻触点亮树顶星，三千颗星尘聚合成会发光的 3D 圣诞树。">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040b18'/%3E%3Cpolygon points='32,6 37,25 58,32 37,39 32,58 27,39 6,32 27,25' fill='%23ffd966'/%3E%3C/svg%3E">
+    <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">Lighting Up Starlight</div>
+    </div>
+
+    <div id="canvas-container"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- ============ 三级仪式感开场系统（一级火漆信封 → 二级烫金邀约 → 三级星尘觉醒） ============ -->
+    <div id="screen-lobby" class="ceremony-overlay">
+        <button class="skip-ceremony-btn" id="btn-skip-ceremony" type="button">跳过开场 ›</button>
+
+        <!-- 进度指示器 -->
+        <div class="ceremony-stepper" id="ceremony-stepper">
+            <span class="step-dot is-active" data-step="1"></span>
+            <span class="step-line"></span>
+            <span class="step-dot" data-step="2"></span>
+            <span class="step-line"></span>
+            <span class="step-dot" data-step="3"></span>
+            <span class="step-caption" id="ceremony-step-label">01 / 03 · 拆封冬日来信</span>
+        </div>
+
+        <!-- ========== 一级界面：立体烫金火漆信封 ========== -->
+        <div id="stage-envelope" class="ceremony-stage is-visible">
+            <div class="stage-kicker">A WINTER LETTER FOR YOU</div>
+            <h2 class="stage-heading" id="env-recipient-title">致 · 亲爱的你</h2>
+
+            <div class="envelope-scene" id="envelope-trigger" role="button" tabindex="0" aria-label="点击火漆印章拆开信封">
+                <!-- 信封背面光晕 -->
+                <div class="env-aura" id="env-aura"></div>
+
+                <!-- 立体信封本体 -->
+                <div class="envelope-box" id="envelope-box">
+                    <!-- 信封内底 -->
+                    <div class="env-back"></div>
+
+                    <!-- 藏在信封里、随翻盖缓缓抽出的烫金信笺 -->
+                    <div class="env-letter-slip" id="env-letter-slip">
+                        <div class="slip-inner">
+                            <svg class="slip-star" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+                                <polygon points="32,4 37,24 58,32 37,40 32,60 27,40 6,32 27,24" fill="currentColor"/>
+                            </svg>
+                            <div class="slip-kicker">WINTER INVITATION</div>
+                            <div class="slip-title">Merry Christmas</div>
+                            <div class="slip-line"></div>
+                            <div class="slip-note">为你封存了一棵会发光的星光圣诞树</div>
+                        </div>
+                    </div>
+
+                    <!-- 开启时从信封内涌出的金色圣光 -->
+                    <div class="env-inner-light" id="env-inner-light"></div>
+
+                    <!-- 信封左右与底部折页（层次阴影 + 烫金折线） -->
+                    <div class="env-pocket">
+                        <div class="env-fold-left"></div>
+                        <div class="env-fold-right"></div>
+                        <div class="env-fold-bottom"></div>
+                        <div class="env-gold-frame"></div>
+                        <div class="env-stamp">DEC 25<br>2026</div>
+                    </div>
+
+                    <!-- 3D 立体翻盖 -->
+                    <div class="env-flap-hinge" id="env-flap-hinge">
+                        <div class="env-flap-front"></div>
+                        <div class="env-flap-back"></div>
+                    </div>
+
+                    <!-- 立体绯红烫金火漆印章 -->
+                    <div class="wax-seal" id="wax-seal">
+                        <div class="wax-seal-ring"></div>
+                        <svg class="wax-star" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+                            <polygon points="32,4 38,24 58,32 38,40 32,60 26,40 6,32 26,24" fill="#ffe7a3"/>
+                        </svg>
+                    </div>
+
+                    <!-- 拆封碎金火花 -->
+                    <div class="seal-sparks" id="seal-sparks" aria-hidden="true"></div>
+                </div>
+            </div>
+
+            <div class="stage-prompt" id="env-prompt">
+                <span class="prompt-pulse-dot"></span>
+                <span>轻触火漆印章 · 缓缓拆开冬日来信</span>
+            </div>
+        </div>
+
+        <!-- ========== 二级界面：展开的烫金冬日邀约函 & 奇境择色 ========== -->
+        <div id="stage-letter" class="ceremony-stage" hidden>
+            <div class="letter-card" id="letter-card">
+                <span class="corner-orn tl"></span>
+                <span class="corner-orn tr"></span>
+                <span class="corner-orn bl"></span>
+                <span class="corner-orn br"></span>
+
+                <div class="letter-crest">
+                    <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+                        <polygon points="32,3 37,24 59,32 37,40 32,61 27,40 5,32 27,24" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="letter-kicker">GRAND LUXURY INVITATION · 2026</div>
+                <h2 class="letter-salutation" id="letter-to-text">亲爱的你：</h2>
+                <p class="letter-body" id="letter-msg-text">
+                    在这场漫天星雪里，为你封存了一棵会发光的 3D 圣诞树。<br>
+                    请先挑选一种心仪的冬日奇境色调，准备唤醒它吧。
+                </p>
+                <div class="letter-sign" id="letter-from-text">— Grand Luxury Tree · 3D</div>
+
+                <div class="letter-divider"></div>
+
+                <div class="letter-realm-label">✨ 选择你的奇境色调（背景实时切换）</div>
+                <div class="letter-theme-row" id="letter-theme-row"></div>
+
+                <button class="ceremony-cta" id="btn-to-ignite" type="button">
+                    ✨ 步入星光奇境 · 准备点亮 →
+                </button>
+
+                <div class="letter-sub-links">
+                    <button class="text-link-btn" id="btn-replay-env" type="button">✉️ 重看信封</button>
+                    <span>·</span>
+                    <button class="text-link-btn" data-quick-enter="gallery" type="button">🖼️ 直达回忆馆</button>
+                    <span>·</span>
+                    <button class="text-link-btn" data-quick-enter="wish" type="button">💌 许愿与送礼</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 三级界面：星尘觉醒 · 点亮树顶星仪式 ========== -->
+        <div id="stage-ignite" class="ceremony-stage" hidden>
+            <div class="ignite-hero">
+                <div class="stage-kicker">STAGE 03 · AWAKEN THE TREE</div>
+                <h2 class="ignite-title">三千颗星尘已为你就位</h2>
+                <p class="ignite-sub">轻触下方八芒星光印记，让漫天星河为你聚合成璀璨圣诞树</p>
+            </div>
+
+            <button class="ignite-medallion" id="btn-ignite-tree" type="button" aria-label="点亮树顶星，唤醒3D圣诞树">
+                <span class="medallion-ring ring-outer"></span>
+                <span class="medallion-ring ring-inner"></span>
+                <span class="medallion-core">
+                    <svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
+                        <polygon points="32,2 38,24 62,32 38,40 32,62 26,40 2,32 26,24" fill="#fff8d6"/>
+                    </svg>
+                </span>
+                <span class="medallion-label">点亮圣诞树</span>
+            </button>
+
+            <div class="ignite-hint">点击后将发射许愿流星 · 点亮树顶八芒水晶星 ✨</div>
+        </div>
+    </div>
+
+    <!-- ============ 主交互层（三级点亮觉醒后呈现） ============ -->
+    <div id="ui-layer" hidden>
+        <div class="top-bar">
+            <div class="fab-group-left">
+                <button class="icon-fab" id="btn-lobby" type="button" title="重看三级信封开场">✉️</button>
+                <button class="icon-fab" id="btn-music" type="button" title="开启圣诞八音盒配乐">🔇</button>
+            </div>
+
+            <h1 id="tree-title" title="点击自定义祝福标题">
+                <span class="title-text">Merry Christmas</span>
+                <em class="edit-dot">✎</em>
+            </h1>
+
+            <div class="fab-group-right">
+                <button class="icon-fab" id="btn-help" type="button" title="玩法说明">?</button>
+            </div>
+        </div>
+
+        <!-- 底部多界面容器：上方 4 大界面切换胶囊，下方当前界面面板 -->
+        <div class="bottom-shell">
+            <nav class="screen-tabs" aria-label="界面切换">
+                <button class="tab-pill is-active" data-screen="tree" type="button">🎄 圣诞树</button>
+                <button class="tab-pill" data-screen="themes" type="button">🎨 换主题</button>
+                <button class="tab-pill" data-screen="gallery" type="button">🖼️ 回忆馆</button>
+                <button class="tab-pill" data-screen="wish" type="button">💌 许愿卡</button>
+            </nav>
+
+            <!-- 子界面 A：3D 圣诞树主操控台 -->
+            <section id="panel-tree" class="dock screen-panel">
+                <div class="dock-row dock-modes-4">
+                    <button class="dock-btn is-active" id="mode-tree" type="button">🎄 聚成树</button>
+                    <button class="dock-btn" id="mode-scatter" type="button">✨ 炸星云</button>
+                    <button class="dock-btn" id="mode-focus" type="button">🖼️ 抽回忆</button>
+                    <button class="dock-btn magic-btn" id="btn-fireworks" type="button">🎇 放烟花</button>
+                </div>
+                <div class="dock-row dock-actions">
+                    <label class="dock-btn primary-upload">
+                        📷 传照片
+                        <span class="btn-badge" id="photo-badge" hidden>0</span>
+                        <input type="file" id="file-input" multiple accept="image/*">
+                    </label>
+                    <button class="dock-btn" id="btn-gesture" type="button">🖐️ <span class="btn-label">手势</span></button>
+                    <button class="dock-btn" id="btn-record" type="button">🎬 <span class="btn-label">录屏</span></button>
+                    <button class="dock-btn" id="btn-save" type="button">📸 海报</button>
+                    <button class="dock-btn" id="btn-pure" type="button" title="隐藏按钮方便录屏">👁️ 纯净</button>
+                </div>
+                <p class="dock-tip">单指旋转 · 双指缩放 · 点照片放大 · 双击空白炸裂 · 点左上角✉️重看开场</p>
+            </section>
+
+            <!-- 子界面 B：幻境换装馆 -->
+            <section id="panel-themes" class="dock screen-panel" hidden>
+                <div class="panel-head">
+                    <strong>🎨 幻境选树 · 4 大高奢主题</strong>
+                    <span id="theme-active-name">皇家翠金</span>
+                </div>
+                <div class="theme-grid" id="theme-grid"></div>
+                <div class="tweak-row">
+                    <div class="tweak-group">
+                        <span class="tweak-label">✨ 星光</span>
+                        <button class="chip-btn" data-sparkle="0.88" type="button">柔和</button>
+                        <button class="chip-btn is-active" data-sparkle="1.18" type="button">璀璨</button>
+                        <button class="chip-btn" data-sparkle="1.58" type="button">极闪</button>
+                    </div>
+                    <div class="tweak-group">
+                        <span class="tweak-label">❄️ 飘雪</span>
+                        <button class="chip-btn" data-snow="0.6" type="button">微雪</button>
+                        <button class="chip-btn is-active" data-snow="1.0" type="button">浪漫</button>
+                        <button class="chip-btn" data-snow="1.65" type="button">暴雪</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 子界面 C：3D 星环回忆馆 -->
+            <section id="panel-gallery" class="dock screen-panel" hidden>
+                <div class="panel-head">
+                    <strong>🖼️ 3D 星环回忆馆</strong>
+                    <span id="gallery-counter">共 6 张回忆</span>
+                </div>
+                <div class="dock-row dock-modes">
+                    <button class="dock-btn" id="gal-prev" type="button">◀ 上一张</button>
+                    <button class="dock-btn is-active" id="gal-focus" type="button">🔍 放大精览</button>
+                    <button class="dock-btn" id="gal-next" type="button">下一张 ▶</button>
+                </div>
+                <div class="dock-row dock-2col">
+                    <label class="dock-btn primary-upload">
+                        📷 上传相册照片
+                        <input type="file" id="file-input-gallery" multiple accept="image/*">
+                    </label>
+                    <button class="dock-btn" id="gal-back-tree" type="button">🎄 挂回圣诞树</button>
+                </div>
+                <p class="dock-tip">照片已环绕成 3D 星光画廊 · 单指滑动环游，轻点任意照片直接放大</p>
+            </section>
+
+            <!-- 子界面 D：许愿流星 & 定制圣诞信封链接 -->
+            <section id="panel-wish" class="dock screen-panel" hidden>
+                <div class="subtab-bar">
+                    <button class="subtab-btn is-active" data-wishtab="star" type="button">🌠 放飞许愿流星</button>
+                    <button class="subtab-btn" data-wishtab="gift" type="button">✉️ 定制专属来信</button>
+                </div>
+
+                <!-- 许愿流星页 -->
+                <div id="wish-tab-star" class="wish-pane">
+                    <div class="wish-input-row">
+                        <input class="wish-input" id="wish-input" type="text" maxlength="30" placeholder="写下你的冬日心愿，化作流星飞向树顶…">
+                        <button class="dock-btn is-active wish-send-btn" id="btn-launch-wish" type="button">🌠 放飞</button>
+                    </div>
+                    <div class="wish-presets">
+                        <button class="chip-btn wish-chip" data-wish="愿平安顺遂，万事胜意 ✨" type="button">平安顺遂</button>
+                        <button class="chip-btn wish-chip" data-wish="今年暴富又暴美 💫" type="button">暴富暴美</button>
+                        <button class="chip-btn wish-chip" data-wish="愿和最爱的人岁岁常相伴 🎄" type="button">岁岁常相伴</button>
+                        <button class="chip-btn wish-chip" data-wish="愿所有好运如期而至 🌟" type="button">好运连连</button>
+                    </div>
+                    <div class="wish-wall" id="wish-wall"></div>
+                </div>
+
+                <!-- 定制专属信封来信页 -->
+                <div id="wish-tab-gift" class="wish-pane" hidden>
+                    <div class="gift-form-grid">
+                        <input class="wish-input" id="gift-form-to" type="text" maxlength="16" placeholder="收信人（如：小美）">
+                        <input class="wish-input" id="gift-form-from" type="text" maxlength="16" placeholder="寄信落款（选填）">
+                    </div>
+                    <input class="wish-input gift-form-msg" id="gift-form-msg" type="text" maxlength="44" placeholder="信笺里的专属祝福（如：今年也要一起看雪 ✨）">
+                    <div class="dock-row dock-2col">
+                        <button class="dock-btn" id="btn-preview-gift" type="button">✉️ 预览拆封</button>
+                        <button class="dock-btn is-active" id="btn-copy-gift" type="button">🎁 复制来信链接</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <button id="rec-pill" type="button" hidden>
+        <span class="rec-dot"></span>
+        <span>REC <strong id="rec-pill-time">00:00</strong> · 停止</span>
+    </button>
+
+    <button id="btn-restore-ui" type="button">显示按钮</button>
+
+    <div id="webcam-wrapper">
+        <video id="webcam" autoplay playsinline muted></video>
+        <div id="debug-info">—</div>
+        <div id="status-info">准备中…</div>
+    </div>
+
+    <!-- 玩法说明弹窗 -->
+    <div id="onboarding" class="modal-backdrop" hidden>
+        <div class="modal-card">
+            <h2>✨ 星光圣诞奇境 · 玩法指南</h2>
+            <p class="modal-sub">三级火漆拆封仪式 · 四大奇境皮肤 · 3D星环回忆馆 · 隔空手势</p>
+
+            <div class="guide-section">
+                <h3>📱 多界面与仪式感玩法</h3>
+                <ul class="gesture-list">
+                    <li><span class="emoji">✉️</span><span><strong>三级开场</strong>：拆开火漆信封 → 选定冬日奇境色调 → 轻触星芒点亮圣诞树</span></li>
+                    <li><span class="emoji">🎨</span><span><strong>幻境换装</strong>：随时切换皇家翠金、极光冰雪、玫瑰粉金、星河幻夜</span></li>
+                    <li><span class="emoji">🖼️</span><span><strong>星环回忆馆</strong>：上传照片围成 3D 星空画廊，或在许愿页定制专属来信送给 TA</span></li>
+                </ul>
+            </div>
+
+            <div class="guide-section">
+                <h3>🖐️ 隔空手势（开启前置摄像头）</h3>
+                <ul class="gesture-list">
+                    <li><span class="emoji">✊</span><span><strong>握紧拳头</strong>：几千颗松针与星钻聚合成立体圣诞树</span></li>
+                    <li><span class="emoji">🖐️</span><span><strong>张开手掌</strong>：炸裂成漫天星云，晃动手掌隔空转视角</span></li>
+                    <li><span class="emoji">🤏</span><span><strong>捏合手指</strong>：隔空抓取并切换照片拉到眼前</span></li>
+                </ul>
+            </div>
+
+            <div class="modal-actions">
+                <button class="modal-btn" id="onboarding-touch" type="button">继续触控体验</button>
+                <button class="modal-btn gold" id="onboarding-gesture" type="button">🖐️ 开启手势</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 海报预览弹窗 -->
+    <div id="poster-modal" class="modal-backdrop" hidden>
+        <div class="modal-card">
+            <h2>🎄 专属圣诞海报</h2>
+            <p class="modal-sub">手机长按下方图片即可保存到相册，发小红书 / 朋友圈超绝 ✨</p>
+            <img id="poster-preview" alt="圣诞树海报预览">
+            <div class="modal-actions">
+                <button class="modal-btn" id="poster-close" type="button">返回继续玩</button>
+                <button class="modal-btn gold" id="poster-download" type="button">⬇️ 下载原图</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 录屏模式选择弹窗 -->
+    <div id="record-modal" class="modal-backdrop" hidden>
+        <div class="modal-card">
+            <h2>🎬 选择录屏方式</h2>
+            <p class="modal-sub">两种模式均自动隐藏所有按钮，直出高清竖屏/横屏视频</p>
+            <div class="rec-choice-list">
+                <button class="rec-choice-btn" id="rec-opt-cam" type="button">
+                    <span class="rec-choice-emoji">🖐️</span>
+                    <span class="rec-choice-body">
+                        <strong>录入手势摄像头（画中画）</strong>
+                        <small>视频角落叠加金框手势小窗，边隔空控树边录屏，发小红书 / 抖音最吸睛</small>
+                    </span>
+                </button>
+                <button class="rec-choice-btn" id="rec-opt-clean" type="button">
+                    <span class="rec-choice-emoji">✨</span>
+                    <span class="rec-choice-body">
+                        <strong>不录手势摄像头（纯净画面）</strong>
+                        <small>只录 3D 圣诞树、星芒灯串、回忆照片与祝福标题，极简氛围感大片</small>
+                    </span>
+                </button>
+            </div>
+            <button class="modal-btn rec-cancel-btn" id="rec-opt-cancel" type="button">取消</button>
+        </div>
+    </div>
+
+    <!-- 录屏预览弹窗 -->
+    <div id="video-modal" class="modal-backdrop" hidden>
+        <div class="modal-card">
+            <h2>🎬 圣诞树纯净录屏</h2>
+            <p class="modal-sub" id="video-meta">高清视频已生成，无界面按钮，可直接发小红书 / 抖音</p>
+            <video id="video-preview" controls playsinline autoplay loop muted></video>
+            <div class="modal-actions">
+                <button class="modal-btn" id="video-close" type="button">返回继续玩</button>
+                <button class="modal-btn gold" id="video-save" type="button">⬇️ 保存 / 分享</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自定义标题弹窗 -->
+    <div id="title-modal" class="modal-backdrop" hidden>
+        <div class="modal-card">
+            <h2>✎ 自定义祝福标题</h2>
+            <p class="modal-sub">修改后会同步显示在树顶和导出的圣诞海报上</p>
+            <input class="title-input" id="title-input" type="text" maxlength="32" placeholder="输入你的圣诞祝福…">
+            <div class="preset-row">
+                <button class="preset-chip" type="button" data-title="Merry Christmas">Merry Christmas</button>
+                <button class="preset-chip" type="button" data-title="圣诞快乐 · 2026">圣诞快乐 · 2026</button>
+                <button class="preset-chip" type="button" data-title="冬日限定浪漫 ✨">冬日限定浪漫 ✨</button>
+                <button class="preset-chip" type="button" data-title="To 最爱的你">To 最爱的你</button>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn" id="title-cancel" type="button">取消</button>
+                <button class="modal-btn gold" id="title-save" type="button">确认修改</button>
+            </div>
+        </div>
+    </div>
+
+    <script>/*__INLINE_JS__*/</script>
+</body>
+</html>
